@@ -1,0 +1,275 @@
+ShiftArithmeticIndexCopy.txt
+
+
+First Edition • Revised
+S. Szmy
+Research record v1.1
+22 Sept 2026
+Verified L(1..100)
+Max 11 at 94 only
+1 Intuition
+2 Algebra
+3 Composition
+4 Expression trees
+5 Bounds
+6 Prime entrance
+7 Minimum cost
+8 Verified data
+9 Open questions
+10 Python reference
+Shift Arithmetic and Construction Complexity — Interactive Lesson
+A teaching model for
+a ⋆ b = a(b+1)
+Starting amount a plus b additional groups of a. For nonnegative integer b literal repeated addition; real inputs extend formula algebraically. Custom operation, not ordinary multiplication.
+
+Operation
+a ⋆ b = a(b+1)
+Algebra: real inputs. Trees: positive integers.
+Companion
+b⊕c = b+c+bc
+Group on ℝ\{-1\}, identity 0. Log composition requires b,c>−1
+Leaves
+L(1)=1, S₁={1}
+Recurrence uses proper divisors 1≤d<m only, no L(0). n leaves → [n, 2^{n-1}]
+Self-check passed: all 100 costs agree with reachable sets S₁–S₁₁; optimal expression values and leaf counts also match.
+
+1. Intuition — Live Blocks
+a — starting amount
+
+5
+b — extra groups (real)
+
+3
+a⋆b = 20.00
+5×(3+1) = 5 + 3·5
+For integer b ≥ 0, each block represents one group of a. At b = −1 the output is zero, so the starting amount cannot be recovered. Domain note: inverse b = c/a−1 requires a≠0; a = c/(b+1) requires b≠-1.
+5
+5
+5
+5
+2. Elementary Algebra — Complete Statements
+Domain for algebraic statements: real numbers unless stated otherwise. Construction model Sₙ, L(m): every leaf exactly 1, internal node ⋆, fully parenthesized binary trees, positive integer values, no shared subexpressions.
+Right-distributivity over addition
+Commutativity condition
+Associativity condition
+Identity and information loss
+Solving for either input
+3. Companion Law ⊕ — Reversible Changes
+b⊕c = b+c+bc = (1+b)(1+c)−1
+Theorem: a⋆(b⊕c) = (a⋆b)⋆c = a(1+b)(1+c). Proof direct expansion.
+Test composition
+0.2
+0.3
+compute
+b ⊕ c ≈ 0.56
+Inverse of b ≈ -0.1666666667. The unrounded inverse composes with b to give zero. Both inputs belong to the group excluding −1. The real logarithm identity applies.
+Group structure: ψ(b)=1+b, ψ(b⊕c)=ψ(b)ψ(c). Hence ⊕ on ℝ\{-1} is abelian group isomorphic to multiplication on ℝ\{0}. Identity 0, inverse of b is −b/(1+b) when b≠-1. At b=-1, no inverse — absorbing element (monoid).
+
+Log: Restricting to b>-1 gives positive scale factors; log(1+b) converts composition to addition: log(1+(b⊕c))=log(1+b)+log(1+c) for b,c>-1.
+
+Practice: 100 increased 20% then 30% → 156. Combined relative change 0.2⊕0.3=0.56. 25% increase undone by 20% decrease because 0.25⊕(-0.2)=0.
+
+4. Expression Trees and Sₙ
+S₁={1}, Sₙ = ⋃_{1≤k<n} { x(y+1) : x∈S_k, y∈S_{n-k} }. No associativity assumed — recurrence enumerates all bracketings.
+
+Interactive builder — click a yellow leaf to grow: replace 1 with (1⋆1)
+reset
+undo
+auto grow left
+leaves=1 value=1 L(1)=1 optimal
+1
+1
+
+Click or focus a yellow leaf and press Enter or Space to split it. Scroll to explore large trees. Limit: 64 leaves; values remain exact.
+First sets (verified)
+S1 = {1} (1 distinct)
+S2 = {2} (1 distinct)
+S3 = {3, 4} (2 distinct)
+S4 = {4, 5, 6, 8} (4 distinct)
+S5 = {5, 6, 7, 8, 9, 10, 12, 16} (8 distinct)
+S6 = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 24, 32} (16 distinct)
+S₄ has 5 binary bracketings → 4 distinct values because two bracketings yield 6. Missing 7 is reachability gap, not paradox. Try to make 7 with four leaves, then five.
+Challenge hint and solution for 7
+5. Bounds and Extremal Trees
+n leaves
+
+4
+For n-leaf trees: n ≤ value ≤ 2^{n-1}. For a root split k+ℓ=n, induction gives x(y+1) ≥ k(ℓ+1) ≥ n and x(y+1) ≤ 2^{k−1}(2^{ℓ−1}+1) ≤ 2^{n−1}. Right-grouped 1s attain n; left-grouped attain 2^{n-1}.
+Minimum = 4
+Maximum = 8
+6. Prime Entrance
+Theorem (positive integer tree values): If prime p = x(y+1) with x∈S_k, y∈S_{n-k}, positivity forces x=1 and y=p−1. Only single leaf evaluates to 1 by lower bound.
+
+prime p ≤100
+
+23
+L(23)=8 = L(22)+1. Positive integer values only. Forced left child 1.
+Consequence: L(p)=L(p−1)+1 for prime p. Attach left leaf 1 to optimal tree for p−1. Example: constructing 22 as 2⋆10 uses tree for 10, not 11. Hence L(23)=L(22)+1=8.
+7. Minimum Construction L(m) — Complete Recurrence
+L(m) = minimum unit leaves to build positive integer m.
+Base: L(1)=1. Zero cannot be constructed from positive unit leaves.
+For m≥2: L(m)= min_{1≤d<m, d|m} L(d) + L(m/d −1). Here d ranges over proper positive divisors of m; both child values are smaller positive integers.
+94
+explain optimal
+L(94)=11
+Recurrence: L(94)= min_{1≤d<94, d|94} L(d)+L(94/d−1) = 11 via d=1, e=93
+Cost: L(1) + L(93) = 1 + 10 = 11
+Expr: (1 ⋆ ((1 ⋆ (1 ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ (1 ⋆ 1)) ⋆ ((1 ⋆ 1) ⋆ 1))))
+Divisors: 1, 2, 47, 94 | Candidates: d=1,e=93,cost=1+10=11 | d=2,e=46,cost=2+9=11 | d=47,e=1,cost=10+1=11
+Enter a whole number from 1 to 100. The expression uses the custom operation ⋆.
+8. Computational Audit 1..100 — Verified Data
+filter m e.g. 9
+
+sort m ↑
+ratio undefined at m=1 (log₂1=0) — shown as —
+m	L(m)	L/log₂m	Δ = L-1-⌈log₂m⌉	best d→e	optimal expr sketch
+1	1	— (log₂1=0 undefined)	0	—	1
+2	2	2.000000	0	1→1	(1 ⋆ 1)
+3	3	1.892789	0	1→2	(1 ⋆ (1 ⋆ 1))
+4	3	1.500000	0	2→1	((1 ⋆ 1) ⋆ 1)
+5	4	1.722706	0	1→4	(1 ⋆ ((1 ⋆ 1) ⋆ 1))
+6	4	1.547411	0	2→2	((1 ⋆ 1) ⋆ (1 ⋆ 1))
+7	5	1.781036	1	1→6	(1 ⋆ ((1 ⋆ 1) ⋆ (1 ⋆ 1)))
+8	4	1.333333	0	4→1	(((1 ⋆ 1) ⋆ 1) ⋆ 1)
+9	5	1.577324	0	1→8	(1 ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1))
+10	5	1.505150	0	2→4	((1 ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1))
+11	6	1.734389	1	1→10	(1 ⋆ ((1 ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1)))
+12	5	1.394715	0	4→2	(((1 ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1))
+13	6	1.621429	1	1→12	(1 ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1)))
+14	6	1.575897	1	2→6	((1 ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ (1 ⋆ 1)))
+15	6	1.535748	1	3→4	((1 ⋆ (1 ⋆ 1)) ⋆ ((1 ⋆ 1) ⋆ 1))
+16	5	1.250000	0	8→1	((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1)
+17	6	1.467903	0	1→16	(1 ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1))
+18	6	1.438875	0	2→8	((1 ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1))
+19	7	1.647862	1	1→18	(1 ⋆ ((1 ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1)))
+20	6	1.388269	0	4→4	(((1 ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1))
+21	7	1.593692	1	1→20	(1 ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1)))
+22	7	1.569707	1	2→10	((1 ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1)))
+23	8	1.768518	2	1→22	(1 ⋆ ((1 ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1))))
+24	6	1.308626	0	8→2	((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1))
+25	7	1.507368	1	1→24	(1 ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1)))
+26	7	1.489222	1	2→12	((1 ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1)))
+27	7	1.472169	1	3→8	((1 ⋆ (1 ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1))
+28	7	1.456102	1	4→6	(((1 ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ (1 ⋆ 1)))
+29	8	1.646775	2	1→28	(1 ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ (1 ⋆ 1))))
+30	7	1.426565	1	6→4	(((1 ⋆ 1) ⋆ (1 ⋆ 1)) ⋆ ((1 ⋆ 1) ⋆ 1))
+31	8	1.614793	2	1→30	(1 ⋆ (((1 ⋆ 1) ⋆ (1 ⋆ 1)) ⋆ ((1 ⋆ 1) ⋆ 1)))
+32	6	1.200000	0	16→1	(((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1)
+33	7	1.387679	0	1→32	(1 ⋆ (((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1))
+34	7	1.375931	0	2→16	((1 ⋆ 1) ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1))
+35	8	1.559672	1	1→34	(1 ⋆ ((1 ⋆ 1) ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1)))
+36	7	1.353985	0	4→8	(((1 ⋆ 1) ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1))
+37	8	1.535670	1	1→36	(1 ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1)))
+38	8	1.524411	1	2→18	((1 ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1)))
+39	8	1.513603	1	3→12	((1 ⋆ (1 ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1)))
+40	7	1.315313	0	8→4	((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1))
+41	8	1.493219	1	1→40	(1 ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1)))
+42	8	1.483592	1	2→20	((1 ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1)))
+43	9	1.658599	2	1→42	(1 ⋆ ((1 ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1))))
+44	8	1.465354	1	4→10	(((1 ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1)))
+45	8	1.456703	1	5→8	((1 ⋆ ((1 ⋆ 1) ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1))
+46	9	1.629383	2	1→45	(1 ⋆ ((1 ⋆ ((1 ⋆ 1) ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1)))
+47	10	1.800313	3	1→46	(1 ⋆ (1 ⋆ ((1 ⋆ ((1 ⋆ 1) ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1))))
+48	7	1.253366	0	16→2	(((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1))
+49	8	1.424829	1	1→48	(1 ⋆ (((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1)))
+50	8	1.417471	1	2→24	((1 ⋆ 1) ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1)))
+51	8	1.410331	1	3→16	((1 ⋆ (1 ⋆ 1)) ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1))
+52	8	1.403401	1	4→12	(((1 ⋆ 1) ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1)))
+53	9	1.571251	2	1→52	(1 ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1))))
+54	8	1.390123	1	6→8	(((1 ⋆ 1) ⋆ (1 ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1))
+55	9	1.556727	2	1→54	(1 ⋆ (((1 ⋆ 1) ⋆ (1 ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1)))
+56	8	1.377563	1	8→6	((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ (1 ⋆ 1)))
+57	9	1.542974	2	1→56	(1 ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ (1 ⋆ 1))))
+58	9	1.536366	2	2→28	((1 ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ (1 ⋆ 1))))
+59	10	1.699916	3	1→58	(1 ⋆ ((1 ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ (1 ⋆ 1)))))
+60	8	1.354350	1	12→4	((((1 ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1)) ⋆ ((1 ⋆ 1) ⋆ 1))
+61	9	1.517518	2	1→60	(1 ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1)) ⋆ ((1 ⋆ 1) ⋆ 1)))
+62	9	1.511539	2	2→30	((1 ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ (1 ⋆ 1)) ⋆ ((1 ⋆ 1) ⋆ 1)))
+63	9	1.505702	2	3→20	((1 ⋆ (1 ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1)))
+64	7	1.166667	0	32→1	((((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1)
+65	8	1.328381	0	1→64	(1 ⋆ ((((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1))
+66	8	1.323540	0	2→32	((1 ⋆ 1) ⋆ (((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1))
+67	9	1.483658	1	1→66	(1 ⋆ ((1 ⋆ 1) ⋆ (((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1)))
+68	8	1.314176	0	4→16	(((1 ⋆ 1) ⋆ 1) ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1))
+69	9	1.473351	1	1→68	(1 ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1)))
+70	9	1.468361	1	2→34	((1 ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1)))
+71	10	1.626083	2	1→70	(1 ⋆ ((1 ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1))))
+72	8	1.296612	0	8→8	((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1))
+73	9	1.453999	1	1→72	(1 ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1)))
+74	9	1.449403	1	2→36	((1 ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1)))
+75	9	1.444897	1	3→24	((1 ⋆ (1 ⋆ 1)) ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1)))
+76	9	1.440478	1	4→18	(((1 ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1)))
+77	10	1.595714	2	1→76	(1 ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1))))
+78	9	1.431889	1	6→12	(((1 ⋆ 1) ⋆ (1 ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1)))
+79	10	1.586350	2	1→78	(1 ⋆ (((1 ⋆ 1) ⋆ (1 ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1))))
+80	8	1.265437	0	16→4	(((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1))
+81	9	1.419592	1	1→80	(1 ⋆ (((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1)))
+82	9	1.415639	1	2→40	((1 ⋆ 1) ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1)))
+83	10	1.568618	2	1→82	(1 ⋆ ((1 ⋆ 1) ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1))))
+84	9	1.407940	1	4→20	(((1 ⋆ 1) ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1)))
+85	9	1.404190	1	5→16	((1 ⋆ ((1 ⋆ 1) ⋆ 1)) ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1))
+86	10	1.556114	2	1→85	(1 ⋆ ((1 ⋆ ((1 ⋆ 1) ⋆ 1)) ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1)))
+87	10	1.552086	2	3→28	((1 ⋆ (1 ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ (1 ⋆ 1))))
+88	9	1.393311	1	8→10	((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1)))
+89	10	1.544227	2	1→88	(1 ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1))))
+90	9	1.386353	1	10→8	(((1 ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1))
+91	10	1.536619	2	1→90	(1 ⋆ (((1 ⋆ 1) ⋆ ((1 ⋆ 1) ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1)))
+92	10	1.532905	2	2→45	((1 ⋆ 1) ⋆ ((1 ⋆ ((1 ⋆ 1) ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1)))
+93	10	1.529249	2	3→30	((1 ⋆ (1 ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ (1 ⋆ 1)) ⋆ ((1 ⋆ 1) ⋆ 1)))
+94	11	1.678214	3	1→93	(1 ⋆ ((1 ⋆ (1 ⋆ 1)) ⋆ (((1 ⋆ 1) ⋆ (1 ⋆ 1)) ⋆ ((1 ⋆ 1) ⋆ 1))))
+95	10	1.522103	2	5→18	((1 ⋆ ((1 ⋆ 1) ⋆ 1)) ⋆ ((1 ⋆ 1) ⋆ (((1 ⋆ 1) ⋆ 1) ⋆ 1)))
+96	8	1.214889	0	32→2	((((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1))
+97	9	1.363654	1	1→96	(1 ⋆ ((((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1)))
+98	9	1.360604	1	2→48	((1 ⋆ 1) ⋆ (((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1)))
+99	9	1.357598	1	3→32	((1 ⋆ (1 ⋆ 1)) ⋆ (((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1) ⋆ 1))
+100	9	1.354635	1	4→24	(((1 ⋆ 1) ⋆ 1) ⋆ ((((1 ⋆ 1) ⋆ 1) ⋆ 1) ⋆ (1 ⋆ 1)))
+0
+5
+10
+11
+1
+25
+50
+75
+100
+L(m)
+Integer m
+Verified max cost 11 attained only by 94 in 1..100. L(95)=10, L(47)=10, L(23)=8. These are exact values from divisor recurrence cross-checked with reachable-set enumeration S₁..S₁₁. Ranking favors small inputs; metric choice should be stated before interpretation. L(64)=7 ratio 1.166667.
+9. Open Questions
+• Which integers attain rounded lower bound 1+⌈log₂m⌉?
+• How does excess Δ(m) grow? Not claimed from finite table.
+• How many distinct values in Sₙ, which gaps persist?
+• How many optimal trees per m?
+Algebra can serve as teaching model for non-associativity, notation for relative changes, exact optimization puzzle. No computational advantage over established arithmetic demonstrated. Contribution is precisely scoped record of rule, consequences, reproducible observations.
+10. Reproducible Reference Implementation
+Python 3 • standard library only • ⋆ denotes custom operation
+copy
+import math
+
+def compute_L(limit=100):
+    L, expr = {1: 1}, {1: "1"}
+    # Complete recurrence: L(1)=1, proper divisors 1 ≤ d < m
+    # Zero not constructible from positive unit leaves — L(0) not needed
+    for m in range(2, limit+1):
+        # Every proper divisor gives 1 <= m//d - 1 < m
+        choices = (d for d in range(1, m) if m % d == 0)
+        d = min(choices, key=lambda d: L[d] + L[m // d - 1])
+        b = m // d - 1
+        L[m] = L[d] + L[b]
+        expr[m] = f"({expr[d]} ⋆ {expr[b]})"
+    return L, expr
+
+L, expr = compute_L()
+S = {1: {1}}
+for n in range(2, max(L.values()) + 1):
+    S[n] = {a * (b + 1) for k in range(1, n) for a in S[k] for b in S[n - k]}
+for m in L:
+    assert min(n for n in S if m in S[n]) == L[m]
+
+# Verified data: max cost 11 only at 94 in 1..100
+# L(23)=8, L(47)=10, L(95)=10
+# Domain: ⊕ group excludes -1; log composition requires b,c > -1
+# Ratio at m=1 undefined because log2(1)=0
+S. Szmy · Shift Arithmetic · Revised first edition. Developed through the supplied Szmy–Gemini–ChatGPT discussion. This lesson records proved elementary identities and reproducible finite data; it does not establish historical novelty.
+
+Szmy, S., with Meta Llama (AI Assistant Co-Author) and Google Gemini (AI Assistant Co-Author) and OpenAI ChatgGPT(AI Assistant Co-Author). copyright Zero-ology / Zer00logy. 2025-2026.
