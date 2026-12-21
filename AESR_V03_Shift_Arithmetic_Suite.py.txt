@@ -1,0 +1,125 @@
+#AESR_V03_Shift_Arithmetic_Suite.py
+#!/usr/bin/env python3
+"""AESR V03 experimental companion | Stacey Szmy / Zer00logy, with ChatGPT.
+Standard library only. No historical V02 results are assumed certified.
+"""
+import argparse, math, json, csv, random
+from pathlib import Path
+
+def primes(n):
+    a=[]; x=2
+    while len(a)<n:
+        if all(x%p for p in a if p*p<=x): a.append(x)
+        x+=1
+    return a
+
+def shift_cost(n):
+    c=[0,1]
+    for x in range(2,n+1):
+        ds={1}
+        for d in range(2,math.isqrt(x)+1):
+            if x%d==0: ds.update((d,x//d))
+        c.append(min(c[d]+c[x//d-1] for d in ds))
+    return c
+
+def crt(a):
+    r,M=0,1
+    for p,b in sorted(a.items()):
+        r+=M*((b-r)*pow(M,-1,p)%p); M*=p
+    return r,M
+
+def coverage(a,L):
+    return [sum((j+b)%p==0 for p,b in a.items()) for j in range(L)]
+
+def base_system(P,L,k,B,mode,C,seed):
+    rng=random.Random(seed); a={}; v=[0]*L
+    # Fix every prime smaller than L first. Remaining primes hit at most one offset.
+    for p in P[:B]:
+        options=range(min(p,L))
+        def key(j):
+            hits=range(j,L,p)
+            gain=sum(v[i]<k for i in hits)
+            balance=sum(max(0,k-v[i]) for i in hits)
+            return (gain,balance,-C[j+1] if mode=='shift' else 0,-j)
+        j=max(options,key=key) if mode!='random' else rng.choice(list(options))
+        a[p]=(-j)%p
+        for i in range(j,L,p): v[i]+=1
+    return a
+
+def verify(a,P,L,k):
+    r,M=crt(a); start=r+M # positive representative, all assigned congruences preserved
+    forced=coverage(a,L)
+    direct=[sum((start+j)%p==0 for p in a) for j in range(L)]
+    assert forced==direct and all(start%p==b for p,b in a.items())
+    actual=[sum((start+j)%p==0 for p in P) for j in range(L)]
+    assert all(x>=y for x,y in zip(actual,forced))
+    return dict(start=str(start),modulus=str(M),forced_floor=min(forced),pool_floor=min(actual),coverage=forced,actual_pool_coverage=actual,success=min(forced)>=k, constraints=sorted(a.items()),log_start=math.log(start),strict_loglog_threshold=all(w>math.log(math.log(start+j)) for j,w in enumerate(actual)))
+
+def repair(P,L,k,a,C,mode,cap):
+    v=coverage(a,L); free=[p for p in P if p not in a]
+    assert all(p>=L for p in free), 'Exact singleton repair requires all smaller primes fixed.'
+    deficits=[j for j,w in enumerate(v) for _ in range(max(0,k-w))]
+    D=len(deficits); b=dict(a)
+    if mode=='shift': deficits.sort(key=lambda j:(C[j+1],j))
+    for p,j in zip(free[:max(0,cap-len(a))],deficits): b[p]=(-j)%p
+    result=verify(b,P,L,k)
+    result.update(base_constraints=len(a),initial_floor=min(v),initial_deficit=D,repair_cost=len(b)-len(a),conditional_minimum=D if D<=len(free) else None,within_cap=D<=min(len(free),cap-len(a)),base_system=sorted(a.items()),base_coverage=v)
+    assert result['success']==result['within_cap']
+    return result
+
+def classical(P,L,k,cap):
+    # Disjoint allocation: k fresh primes per offset, no repair phase.
+    if k*L>min(len(P),cap): return None
+    a={p:(-j)%p for j in range(L) for p in P[j*k:(j+1)*k]}
+    return verify(a,P,L,k)
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--m',type=int,default=200); ap.add_argument('--k',type=int,default=2)
+    ap.add_argument('--base',type=int,default=40); ap.add_argument('--cap',type=int,default=40)
+    ap.add_argument('--max-length',type=int,default=100); ap.add_argument('--seed',type=int,default=452)
+    ap.add_argument('--out',default='AESR_V03_results'); args=ap.parse_args()
+    m,k,B,cap,N=args.m,args.k,args.base,args.cap,args.max_length
+    if not (1<=k<=10 and 1<=B<=cap<=m<=1000 and 1<=N<=1000): ap.error('Require 1<=base<=cap<=m<=1000, 1<=k<=10, 1<=max-length<=1000')
+    P=primes(m)
+    if B<m and P[B]<N: ap.error('Increase --base or reduce --max-length: all primes below max length must be in base.')
+    C=shift_cost(max(N,P[-1])); assert C[23]==8 and C[94]==11
+    legacy=510/math.log(510)**2; logP=sum(map(math.log,P)); baseline=logP/math.log(logP)**2
+    print('AESR V03 | SECTOR 72: BASELINE PROVENANCE')
+    print(f'Legacy proxy={legacy:.9f}; actual m={m}, log(P)={logP:.9f}, B_m={baseline:.9f}')
+    print(f'Legacy sigma at L=30: {30/legacy:.9f}; corrected proxy ratio: {30/baseline:.9f}')
+    print('B_m is an asymptotic expression, not an exact maximum. Fixed k is not Erdos #452.')
+    print(f'SECTOR 73: k={k}, base={B}, total cap={cap}, max L={N}; legacy PLAE 40-prime cap {"respected" if cap<=40 else "OVERRIDDEN"}')
+    print('SECTORS 74–76: deterministic construction, exact conditional repair, frontier')
+    print('L | classical total | AESR deficit/pass | Shift deficit/pass | random deficit/pass')
+    rows=[]; evidence={}; best={}; modes=('greedy','shift','random')
+    for L in range(1,N+1):
+        row={'L':L,'sigma_proxy':L/baseline,'classical_total':None}; results={}
+        cl=classical(P,L,k,cap)
+        if cl: row['classical_total']=k*L; best['classical']=L; results['classical']=cl
+        for mode in modes:
+            a=base_system(P,L,k,B,mode,C,args.seed)
+            res=repair(P,L,k,a,C,mode,cap); results[mode]=res
+            row[mode+'_min_repair']=res['conditional_minimum']; row[mode+'_success']=res['success']; row[mode+'_total']=B+res['repair_cost']
+            if res['success']: best[mode]=L
+        rows.append(row); evidence[str(L)]=results
+        if L in (1,30,34,35,50,75,100,N):
+            print(f'{L:3} | {str(row["classical_total"]):>15} | '+ ' | '.join(f'{row[t+"_min_repair"]}/{row[t+"_success"]}' for t in modes))
+    print('SECTOR 77: VERIFIED MAXIMUM LENGTHS IN TESTED RANGE (not global optima)')
+    for mode in ('classical',)+modes:
+        L=best.get(mode,0); print(f'{mode:10} L={L:4} sigma_proxy={L/baseline:.6f} integer target >=35: {L>=35}')
+    print('Exact repair minima are conditional on each fixed base, not global across base designs.')
+    print('V02 cost-normalized verdict: UNDETERMINED (archived base and cost not certified).')
+    print('Shift benefit versus greedy: '+str(best.get('shift',0)-best.get('greedy',0))+' offsets at identical cap.')
+    print('Frontier uses conditional minimum total cost B+D; infeasible cap points retained.')
+    frontier={}
+    for mode in modes:
+        pts=[(r['L'],B+r[mode+'_min_repair']) for r in rows if r[mode+'_min_repair'] is not None]
+        frontier[mode]=[(l,c) for l,c in pts if not any(ll>=l and cc<=c and (ll>l or cc<c) for ll,cc in pts)]
+    out=Path(args.out); out.mkdir(parents=True,exist_ok=True)
+    with (out/'frontier.csv').open('w',newline='') as f:
+        w=csv.DictWriter(f,fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+    (out/'evidence.json').write_text(json.dumps(dict(config=vars(args),prime_pool=P,baseline=baseline,legacy_proxy=legacy,best=best,pareto=frontier,evidence=evidence),indent=2))
+    print('Saved:',out/'frontier.csv',out/'evidence.json')
+
+if __name__=='__main__': main()

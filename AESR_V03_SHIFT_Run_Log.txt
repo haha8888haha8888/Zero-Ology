@@ -1,0 +1,29 @@
+AESR V03 | SECTOR 72: BASELINE PROVENANCE
+Legacy proxy=13.121375236; actual m=200, log(P)=1180.522344031, B_m=23.592796885
+Legacy sigma at L=30: 2.286345712; corrected proxy ratio: 1.271574547
+B_m is an asymptotic expression, not an exact maximum. Fixed k is not Erdos #452.
+SECTOR 73: k=2, base=40, total cap=40, max L=100; legacy PLAE 40-prime cap respected
+SECTORS 74–76: deterministic construction, exact conditional repair, frontier
+L | classical total | AESR deficit/pass | Shift deficit/pass | random deficit/pass
+  1 |               2 | 0/True | 0/True | 0/True
+ 30 |            None | 0/True | 0/True | 13/False
+ 34 |            None | 0/True | 0/True | 16/False
+ 35 |            None | 0/True | 0/True | 16/False
+ 50 |            None | 0/True | 0/True | 23/False
+ 75 |            None | 6/False | 6/False | 39/False
+100 |            None | 18/False | 18/False | 52/False
+SECTOR 77: VERIFIED MAXIMUM LENGTHS IN TESTED RANGE (not global optima)
+classical  L=  20 sigma_proxy=0.847716 integer target >=35: False
+greedy     L=  65 sigma_proxy=2.755078 integer target >=35: True
+shift      L=  65 sigma_proxy=2.755078 integer target >=35: True
+random     L=  10 sigma_proxy=0.423858 integer target >=35: False
+Exact repair minima are conditional on each fixed base, not global across base designs.
+V02 cost-normalized verdict: UNDETERMINED (archived base and cost not certified).
+Shift benefit versus greedy: 0 offsets at identical cap.
+Frontier uses conditional minimum total cost B+D; infeasible cap points retained.
+Saved: /mnt/data/AESR_V03_results/frontier.csv /mnt/data/AESR_V03_results/evidence.json
+
+real	0m0.824s
+user	0m0.775s
+sys	0m0.047s
+Python exit code: 0
