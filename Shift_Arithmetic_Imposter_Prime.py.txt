@@ -1,0 +1,124 @@
+#Shift_Arithmetic_Imposter_Prime
+#!/usr/bin/env python3
+"""
+Shift Arithmetic Imposter Primes v3, N=10,000,000
+"""
+import json, time
+from collections import Counter
+
+N = 10_000_000
+t0 = time.time()
+
+# --- linear sieve ---
+spf = [0] * (N + 1)
+primes = []
+for i in range(2, N + 1):
+    if spf[i] == 0:
+        spf[i] = i
+        primes.append(i)
+    si = spf[i]
+    for p in primes:
+        if p > si or i * p > N:
+            break
+        spf[i * p] = p
+print(f"sieve done {time.time()-t0:.1f}s, primes={len(primes)}", flush=True)
+
+def divisors_of(n):
+    divs = [1]
+    x = n
+    while x > 1:
+        p = spf[x]; cnt = 0
+        while x % p == 0:
+            x //= p; cnt += 1
+        cur = []; mult = 1
+        for _ in range(cnt):
+            mult *= p
+            cur.extend(d * mult for d in divs)
+        divs.extend(cur)
+    divs.remove(n)
+    return divs
+
+def factorize(n):
+    f = {}
+    while n > 1:
+        p = spf[n]; f[p] = f.get(p, 0) + 1; n //= p
+    return f
+
+C = [0] * (N + 1)
+C[1] = 1
+imposters, weak, double, triple = [], [], [], []
+gap_of = {}
+record_gap = 0
+record_holders = []
+
+for n in range(2, N + 1):
+    if spf[n] == n:            # prime
+        C[n] = 1 + C[n - 1]
+        continue
+    best = None; best_ds = []; shortcut = None
+    for d in divisors_of(n):
+        cost = C[d] + C[n // d - 1]
+        if best is None or cost < best:
+            best, best_ds = cost, [d]
+        elif cost == best:
+            best_ds.append(d)
+        if d > 1 and (shortcut is None or cost < shortcut):
+            shortcut = cost
+    C[n] = best
+    if best_ds == [1]:
+        g = shortcut - best
+        imposters.append(n); gap_of[n] = g
+        if g >= 2: double.append(n)
+        if g >= 3: triple.append(n)
+        if g > record_gap:
+            record_gap = g
+            record_holders.append((n, g))
+    elif 1 in best_ds:
+        weak.append(n)
+    if n % 2_000_000 == 0:
+        print(f"  ...{n} done, {time.time()-t0:.0f}s", flush=True)
+
+imp_set = set(imposters)
+chains = [n for n in imposters if (n - 1) in imp_set]
+# chain anatomy: is n-1 = 2 * prime ?
+chain_2p = [n for n in chains
+            if (n - 1) % 2 == 0 and spf[(n - 1) // 2] == (n - 1) // 2]
+
+print(f"\nN = {N}   runtime = {time.time()-t0:.1f}s")
+print(f"primes           : {len(primes)}")
+print(f"imposters        : {len(imposters)}  density {len(imposters)/N:.4f}")
+print(f"weak imposters   : {len(weak)}")
+print(f"double (gap>=2)  : {len(double)}")
+print(f"triple (gap>=3)  : {len(triple)}")
+print(f"chain imposters  : {len(chains)}   of which n-1 = 2*prime: {len(chain_2p)} ({len(chain_2p)/max(len(chains),1):.1%})")
+print(f"filter pass rate : {len(primes)/(len(primes)+len(imposters)+len(weak)):.3f}")
+print()
+print("gap distribution :", dict(sorted(Counter(gap_of.values()).items())))
+print("omega            :", dict(sorted(Counter(len(factorize(n)) for n in imposters).items())))
+print()
+print("GAP RECORD HOLDERS (n, gap, factors, C of each factor):")
+for n, g in record_holders:
+    f = factorize(n)
+    print(f"  n={n} gap={g} factors={f} C(factors)={ {p: C[p] for p in f} } C(n)={C[n]} C(n-1)={C[n-1]}")
+print(f"\nC(47) = {C[47]}   C(46) = {C[46]}   (47 prime, so C(47)=1+C(46)={1+C[46]})")
+print("expensive primes check, C(p) for p in 23,47,359,719:", {p: C[p] for p in (23,47,359,719)})
+print()
+print("block              imposters  density  primes  ratio  weak  chains")
+for lo in range(0, N, 1_000_000):
+    hi = lo + 1_000_000
+    imp = sum(1 for n in imposters if lo < n <= hi)
+    pri = sum(1 for n in primes if lo < n <= hi)
+    wk  = sum(1 for n in weak if lo < n <= hi)
+    ch  = sum(1 for n in chains if lo < n <= hi)
+    print(f"{lo+1:>8}-{hi:<8} {imp:>9}  {imp/1000000:.4f}  {pri:>6}  {imp/pri:.3f}  {wk}  {ch}")
+
+with open("imposter_primes_10m.json", "w") as f:
+    json.dump({"N": N, "imposters": imposters, "weak": weak,
+               "double": double, "triple": triple, "chains": chains,
+               "gap": {str(n): gap_of[n] for n in imposters},
+               "record_holders": record_holders}, f)
+print("\nwrote imposter_primes_10m.json")
+
+## Szmy, S., with Meta Llama (AI Assistant Co-Author) and Google Gemini (AI Assistant Co-Author) 
+## and OpenAI #ChatgGPT(AI Assistant Co-Author)and DeepSeek(AI Assistant Co-Author).
+## copyright Zero-ology / Zer00logy.2025-2026.

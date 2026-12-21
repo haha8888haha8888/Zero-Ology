@@ -1,0 +1,48 @@
+#Shift_Arithmetic_Imposter_Prime_Log
+
+sieve done 9.1s, primes=664579
+  ...2000000 done, 36s
+  ...4000000 done, 65s
+  ...6000000 done, 95s
+  ...8000000 done, 125s
+  ...10000000 done, 157s
+
+N = 10000000   runtime = 157.8s
+primes           : 664579
+imposters        : 1333429  density 0.1333
+weak imposters   : 1749918
+double (gap>=2)  : 479459
+triple (gap>=3)  : 137506
+chain imposters  : 22136   of which n-1 = 2*prime: 4567 (20.6%)
+filter pass rate : 0.177
+
+gap distribution : {1: 853970, 2: 341953, 3: 107504, 4: 24985, 5: 4414, 6: 526, 7: 68, 8: 9}
+omega            : {1: 391, 2: 879926, 3: 381868, 4: 66877, 5: 4279, 6: 88}
+
+GAP RECORD HOLDERS (n, gap, factors, C of each factor):
+  n=33 gap=1 factors={3: 1, 11: 1} C(factors)={3: 3, 11: 6} C(n)=7 C(n-1)=6
+  n=129 gap=2 factors={3: 1, 43: 1} C(factors)={3: 3, 43: 9} C(n)=9 C(n-1)=8
+  n=517 gap=3 factors={11: 1, 47: 1} C(factors)={11: 6, 47: 10} C(n)=12 C(n-1)=11
+  n=2209 gap=4 factors={47: 2} C(factors)={47: 10} C(n)=15 C(n-1)=14
+  n=8257 gap=5 factors={23: 1, 359: 1} C(factors)={23: 8, 359: 14} C(n)=16 C(n-1)=15
+  n=33793 gap=7 factors={47: 1, 719: 1} C(factors)={47: 10, 719: 16} C(n)=18 C(n-1)=17
+  n=1241857 gap=8 factors={863: 1, 1439: 1} C(factors)={863: 16, 1439: 18} C(n)=25 C(n-1)=24
+
+C(47) = 10   C(46) = 9   (47 prime, so C(47)=1+C(46)=10)
+expensive primes check, C(p) for p in 23,47,359,719: {23: 8, 47: 10, 359: 14, 719: 16}
+
+block              imposters  density  primes  ratio  weak  chains
+       1-1000000     123656  0.1237   78498  1.575  171562  1637
+ 1000001-2000000     129845  0.1298   70435  1.843  174081  1950
+ 2000001-3000000     132122  0.1321   67883  1.946  174919  2243
+ 3000001-4000000     133475  0.1335   66330  2.012  174732  2130
+ 4000001-5000000     134506  0.1345   65367  2.058  176108  2293
+ 5000001-6000000     134856  0.1349   64336  2.096  174762  2248
+ 6000001-7000000     136428  0.1364   63799  2.138  175353  2486
+ 7000001-8000000     135145  0.1351   63129  2.141  175906  2249
+ 8000001-9000000     137542  0.1375   62712  2.193  176401  2432
+ 9000001-10000000    135854  0.1359   62090  2.188  176094  2468
+
+wrote imposter_primes_10m.json
+
+Szmy, S., with Meta Llama (AI Assistant Co-Author) and Google Gemini (AI Assistant Co-Author) and OpenAI ChatgGPT(AI Assistant Co-Author)and DeepSeek(AI Assistant Co-Author). copyright Zero-ology / Zer00logy. 2025-2026.
